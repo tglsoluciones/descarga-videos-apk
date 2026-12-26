@@ -25,4 +25,5 @@ Sin un archivo `firma.properties`, la APK sale sin firmar. Para firmarla con tu 
 - [youtubedl-android](https://github.com/yausername/youtubedl-android) (GPL-3.0), versión 0.18.1
 - [yt-dlp](https://github.com/yt-dlp/yt-dlp), versión 2026.12.12
 - [FFmpeg](https://ffmpeg.org) y [Python](https://www.python.org), en los paquetes de youtubedl-android
+- [AndroidX Media3](https://github.com/androidx/media) (Apache-2.0), versión 1.9.0
 - Letra [Archivo](https://github.com/Omnibus-Type/Archivo) (SIL Open Font License 1.1)

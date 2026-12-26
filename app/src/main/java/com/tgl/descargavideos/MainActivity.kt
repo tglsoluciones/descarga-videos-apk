@@ -286,7 +286,7 @@ class MainActivity : AppCompatActivity() {
         }
         if (hecho) {
             fila.ver.text = if (t.archivos.first().tipo == Tipo.AUDIO) "Escuchar" else "Ver"
-            fila.ver.setOnClickListener { Compartir.abrir(this, t.archivos.first()) }
+            fila.ver.setOnClickListener { Compartir.abrir(this, t.archivos, t.titulo) }
             fila.compartir.setOnClickListener { Compartir.compartir(this, t.archivos) }
             fila.whatsapp.setOnClickListener { Compartir.whatsapp(this, t.archivos, t.titulo) }
         }
@@ -332,7 +332,7 @@ class MainActivity : AppCompatActivity() {
         nota.isVisible = archivo.tipo == Tipo.AUDIO
         ver.isVisible = archivo.tipo != Tipo.FOTO
         detalle.text = r.resumen(this)
-        raiz.setOnClickListener { Compartir.abrir(this, archivo) }
+        raiz.setOnClickListener { Compartir.abrir(this, r.archivos, r.titulo) }
     }
 
     private fun abrirHistorial() = startActivity(Intent(this, HistorialActivity::class.java))

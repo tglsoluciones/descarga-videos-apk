@@ -38,6 +38,11 @@
 
         <activity android:name=".PreviaActivity" android:exported="false" />
         <activity android:name=".HistorialActivity" android:exported="false" />
+        <activity
+            android:name=".ReproductorActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode"
+            android:exported="false"
+            android:theme="@style/Tema.Reproductor" />
 
         <service
             android:name=".DescargaService"

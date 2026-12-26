@@ -1,0 +1,8 @@
+<resources>
+    <color name="fondo">#FBFAFD</color>
+    <color name="tarjeta">#EFEDF3</color>
+    <color name="acento">#D6244A</color>
+    <color name="acento_suave">#FFD9DE</color>
+    <color name="sobre_acento_suave">#40000F</color>
+    <bool name="barras_claras">true</bool>
+</resources>

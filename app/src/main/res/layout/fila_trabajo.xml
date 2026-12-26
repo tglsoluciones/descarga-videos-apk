@@ -149,7 +149,8 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginStart="-10dp"
-    app:chipSpacing="0dp">
+    app:chipSpacingHorizontal="0dp"
+    app:chipSpacingVertical="0dp">
 
 <com.google.android.material.button.MaterialButton
     android:id="@+id/ver"
@@ -178,6 +179,15 @@
     android:paddingStart="10dp"
     android:paddingEnd="10dp"
     android:text="WhatsApp" />
+<com.google.android.material.button.MaterialButton
+    android:id="@+id/convertir"
+    style="@style/Widget.Material3.Button.TextButton"
+    android:layout_width="wrap_content"
+    android:layout_height="48dp"
+    android:minWidth="0dp"
+    android:paddingStart="10dp"
+    android:paddingEnd="10dp"
+    android:text="Convertir" />
 <com.google.android.material.button.MaterialButton
     android:id="@+id/reintentar"
     style="@style/Widget.Material3.Button.TextButton"

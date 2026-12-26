@@ -9,6 +9,7 @@ import android.content.res.ColorStateList
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.OpenableColumns
 import android.util.Log
 import android.view.View
 import android.widget.ImageView
@@ -16,6 +17,7 @@ import android.widget.LinearLayout
 import android.widget.Space
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.PopupMenu
@@ -53,6 +55,14 @@ class MainActivity : AppCompatActivity() {
             vista.enlace.setText("")
             empezar()
         }
+    }
+
+    private val delTelefono = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        // Así se puede leer aunque la conversión espere su turno o se cierre esta pantalla.
+        runCatching { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+            .onFailure { Log.w("DescargaVideos", "Permiso solo por ahora", it) }
+        startActivity(ConvertirActivity.intent(this, Archivo(uri.toString(), Tipo.VIDEO, 0), nombreDe(uri), ""))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -102,6 +112,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun recibir(intent: Intent) {
+        if (intent.action == EMPEZAR) {
+            vista.contenido.smoothScrollTo(0, 0)
+            empezar()
+        }
         if (intent.action != Intent.ACTION_SEND) return
         // Al reabrir desde "recientes" Android repite el último intent; no hay que bajar de nuevo.
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
@@ -224,12 +238,16 @@ class MainActivity : AppCompatActivity() {
             llenar(fila, t)
         }
         // Un video que se comprimió para WhatsApp se abre solo al terminar.
-        trabajos.firstOrNull { it.original != null && it.fase == Fase.LISTO }?.let {
+        trabajos.firstOrNull { it.paraWhatsapp && it.fase == Fase.LISTO }?.let {
             Cola.quitar(it.id)
             Compartir.abrirWhatsapp(this, it.archivos)
         }
         vista.tituloCola.isVisible = trabajos.isNotEmpty()
-        vista.tituloCola.text = if (trabajos.any { it.activo }) "Bajando ahora" else "Descargas"
+        vista.tituloCola.text = when {
+            trabajos.none { it.activo } -> "Terminado"
+            trabajos.any { it.activo && it.pedido == null } -> "En curso"
+            else -> "Bajando ahora"
+        }
         val ahora = trabajos.filter { it.fase == Fase.LISTO }.map { it.id }.toSet()
         if (ahora != terminados) {
             terminados = ahora
@@ -276,8 +294,10 @@ class MainActivity : AppCompatActivity() {
         fila.quitar.contentDescription = if (t.activo) "Cancelar" else "Quitar de la lista"
         fila.quitar.setOnClickListener { if (t.activo) DescargaService.cancelar(this, t.id) else Cola.quitar(t.id) }
 
-        val hecho = t.fase == Fase.LISTO && t.pedido != null
+        val hecho = t.fase == Fase.LISTO && !t.paraWhatsapp
         listOf(fila.ver, fila.compartir, fila.whatsapp).forEach { it.isVisible = hecho }
+        val convertible = if (hecho) t.archivos.convertible() else null
+        fila.convertir.isVisible = convertible != null
         fila.reintentar.isVisible = t.fase == Fase.FALLO
         fila.acciones.isVisible = hecho || t.fase == Fase.FALLO
         fila.reintentar.setOnClickListener {
@@ -285,8 +305,10 @@ class MainActivity : AppCompatActivity() {
             empezar()
         }
         if (hecho) {
+            val enlace = t.pedido?.enlace ?: t.conversion?.enlace.orEmpty()
+            fila.convertir.setOnClickListener { convertible?.let { startActivity(ConvertirActivity.intent(this, it, t.titulo, enlace)) } }
             fila.ver.text = if (t.archivos.first().tipo == Tipo.AUDIO) "Escuchar" else "Ver"
-            fila.ver.setOnClickListener { Compartir.abrir(this, t.archivos, t.titulo) }
+            fila.ver.setOnClickListener { Compartir.abrir(this, t.archivos, t.titulo, enlace) }
             fila.compartir.setOnClickListener { Compartir.compartir(this, t.archivos) }
             fila.whatsapp.setOnClickListener { Compartir.whatsapp(this, t.archivos, t.titulo) }
         }
@@ -332,8 +354,14 @@ class MainActivity : AppCompatActivity() {
         nota.isVisible = archivo.tipo == Tipo.AUDIO
         ver.isVisible = archivo.tipo != Tipo.FOTO
         detalle.text = r.resumen(this)
-        raiz.setOnClickListener { Compartir.abrir(this, r.archivos, r.titulo) }
+        raiz.setOnClickListener { Compartir.abrir(this, r.archivos, r.titulo, r.enlace) }
     }
+
+    private fun nombreDe(uri: Uri): String =
+        runCatching {
+            contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                ?.use { if (it.moveToFirst()) it.getString(0) else null }
+        }.getOrNull()?.substringBeforeLast('.')?.ifBlank { null } ?: "Video del teléfono"
 
     private fun abrirHistorial() = startActivity(Intent(this, HistorialActivity::class.java))
 
@@ -345,6 +373,9 @@ class MainActivity : AppCompatActivity() {
         fun agregar(texto: String, icono: Int, hacer: () -> Unit) {
             val opcion = menu.menu.add(texto).setIcon(icono).setOnMenuItemClickListener { hacer(); true }
             MenuItemCompat.setIconTintList(opcion, color)
+        }
+        agregar("Convertir un video del teléfono", R.drawable.ic_convertir) {
+            delTelefono.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly))
         }
         agregar("Buscar actualización", R.drawable.ic_buscar_version, ::buscarVersion)
         agregar("Historial", R.drawable.ic_reloj, ::abrirHistorial)
@@ -386,7 +417,12 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
-    private companion object {
-        const val RECIENTES = 5
+    companion object {
+        private const val RECIENTES = 5
+        private const val EMPEZAR = "com.tgl.descargavideos.EMPEZAR"
+
+        /** Vuelve a esta pantalla, que muestra el avance, y atiende lo que se acaba de agregar a la [Cola]. */
+        fun empezar(context: Context): Intent = Intent(context, MainActivity::class.java).setAction(EMPEZAR)
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
     }
 }

@@ -1,6 +1,6 @@
 # Descarga Videos
 
-App para Android que guarda en el teléfono videos, fotos y audio de Instagram, TikTok, Facebook, X y YouTube a partir de su enlace.
+App para Android que guarda en el teléfono videos, fotos y audio de Instagram, TikTok, Facebook, X y YouTube a partir de su enlace. También convierte videos a MP4, MP3, M4A o GIF, les cambia el tamaño y mejora la imagen, sin internet.
 
 ## Instalar
 

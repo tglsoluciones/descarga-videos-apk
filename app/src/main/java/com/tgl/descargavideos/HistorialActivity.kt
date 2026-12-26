@@ -49,7 +49,13 @@ class HistorialActivity : AppCompatActivity() {
             if (Compartir.whatsapp(this, r.archivos, r.titulo)) finish()
             true
         }
-        menu.menu.add("Copiar enlace").setOnMenuItemClickListener { Compartir.copiar(this, r.enlace, "Enlace copiado"); true }
+        r.archivos.convertible()?.let { a ->
+            menu.menu.add("Convertir o mejorar").setOnMenuItemClickListener {
+                startActivity(ConvertirActivity.intent(this, a, r.titulo, r.enlace))
+                true
+            }
+        }
+        if (r.enlace.isNotEmpty()) menu.menu.add("Copiar enlace").setOnMenuItemClickListener { Compartir.copiar(this, r.enlace, "Enlace copiado"); true }
         if (r.descripcion != null) menu.menu.add("Copiar descripción").setOnMenuItemClickListener {
             Compartir.copiar(this, r.descripcion, "Descripción copiada")
             true
@@ -58,7 +64,7 @@ class HistorialActivity : AppCompatActivity() {
         menu.show()
     }
 
-    private fun abrir(r: Registro) = Compartir.abrir(this, r.archivos, r.titulo)
+    private fun abrir(r: Registro) = Compartir.abrir(this, r.archivos, r.titulo, r.enlace)
 
     private fun borrar(r: Registro) {
         MaterialAlertDialogBuilder(this)

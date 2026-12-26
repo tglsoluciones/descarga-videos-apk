@@ -1,5 +1,7 @@
 package com.tgl.descargavideos
 
+import java.io.FileNotFoundException
+
 /** Traduce los errores de yt-dlp a algo que se entienda. */
 object Errores {
     const val SIN_CONEXION = "No hay conexión a internet o está muy lenta."
@@ -24,6 +26,16 @@ object Errores {
             "unsupported url" in e -> "Ese enlace no es de una publicación. Copia el enlace del video o la foto."
             "no video" in e || "requested format" in e -> SIN_CONTENIDO
             else -> "No se pudo descargar. La red pudo haber cambiado algo; prueba de nuevo más tarde."
+        }
+    }
+
+    /** Al convertir, comprimir o mejorar algo que ya está en el teléfono. */
+    fun explicarEdicion(error: Exception): String {
+        val e = error.message.orEmpty().lowercase()
+        return when {
+            "no space" in e || "enospc" in e -> "No queda espacio en el teléfono."
+            error is FileNotFoundException || error is SecurityException -> "El archivo original ya no está o Android no deja leerlo."
+            else -> "No se pudo convertir. Puede que el archivo esté dañado o use un formato raro."
         }
     }
 

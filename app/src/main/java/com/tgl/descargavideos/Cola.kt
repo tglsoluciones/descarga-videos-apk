@@ -45,6 +45,11 @@ object Cola {
     }
 
     @Synchronized
+    fun agregarConversion(original: Archivo, titulo: String, conversion: Conversion) {
+        publicar(trabajos + Trabajo(siguienteId++, titulo, original = original, conversion = conversion))
+    }
+
+    @Synchronized
     fun siguiente(): Trabajo? = trabajos.firstOrNull { it.fase == Fase.ESPERA }
 
     @Synchronized

@@ -157,6 +157,12 @@ class ReproductorActivity : AppCompatActivity(), Player.Listener {
 
     private fun abrirMenu() {
         val menu = PopupMenu(this, vista.mas)
+        menu.menu.add("Convertir o mejorar").setOnMenuItemClickListener {
+            startActivity(
+                ConvertirActivity.intent(this, actual(), intent.getStringExtra(TITULO).orEmpty(), intent.getStringExtra(ENLACE).orEmpty())
+            )
+            true
+        }
         menu.menu.add("Compartir").setOnMenuItemClickListener { Compartir.compartir(this, listOf(actual())); true }
         menu.menu.add("Abrir con otra app").setOnMenuItemClickListener { Compartir.abrirConOtra(this, actual()); true }
         menu.show()
@@ -179,14 +185,15 @@ class ReproductorActivity : AppCompatActivity(), Player.Listener {
     companion object {
         private const val ARCHIVOS = "archivos"
         private const val TITULO = "titulo"
+        private const val ENLACE = "enlace"
         private const val INDICE = "indice"
         private const val POSICION = "posicion"
         private const val SEGUIR = "seguir"
         private const val ACOSTADO = "acostado"
         private const val CONTROLES_MS = 3000
 
-        fun intent(context: Context, archivos: List<Archivo>, titulo: String): Intent =
+        fun intent(context: Context, archivos: List<Archivo>, titulo: String, enlace: String): Intent =
             Intent(context, ReproductorActivity::class.java)
-                .putExtra(ARCHIVOS, archivos.aJson().toString()).putExtra(TITULO, titulo)
+                .putExtra(ARCHIVOS, archivos.aJson().toString()).putExtra(TITULO, titulo).putExtra(ENLACE, enlace)
     }
 }

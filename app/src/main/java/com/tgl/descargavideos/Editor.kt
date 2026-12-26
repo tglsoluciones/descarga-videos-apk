@@ -7,6 +7,7 @@ import android.media.MediaMetadataRetriever
 import android.net.Uri
 import java.io.File
 import java.io.IOException
+import kotlin.concurrent.thread
 
 /** Recorta, pega subtítulos y comprime con el ffmpeg que trae la app. */
 object Editor {
@@ -55,17 +56,67 @@ object Editor {
         )
     }
 
+    fun convertir(
+        context: Context, entrada: File, salida: File, medio: Medio, conversion: Conversion, avance: (Int) -> Unit
+    ) {
+        val paleta = File(salida.path + ".png")
+        val ordenes = conversion.ordenes(medio, entrada.path, salida.path, paleta.path)
+        val segundos = conversion.segundos(medio)
+        try {
+            ordenes.forEachIndexed { i, orden ->
+                correr(context, orden, segundos) { avance((i * 100 + it) / ordenes.size) }
+            }
+        } finally {
+            paleta.delete()
+        }
+    }
+
     /** WhatsApp ya acepta un MP4 en H.264 que no pase del tope; no hace falta tocarlo. */
     fun sirveParaWhatsapp(context: Context, archivo: Archivo): Boolean {
         if (archivo.tipo != Tipo.VIDEO) return true
         if (archivo.bytes > Compresion.LIMITE) return false
-        val lector = MediaExtractor()
         return try {
-            lector.setDataSource(context, Uri.parse(archivo.uri), null)
-            val tipos = (0 until lector.trackCount).mapNotNull { lector.getTrackFormat(it).getString(MediaFormat.KEY_MIME) }
-            tipos.all { it == MediaFormat.MIMETYPE_VIDEO_AVC || it == MediaFormat.MIMETYPE_AUDIO_AAC }
+            sonComunes(pistas(context, archivo))
         } catch (e: IOException) {
             false
+        }
+    }
+
+    private fun pistas(context: Context, archivo: Archivo): List<MediaFormat> {
+        val lector = MediaExtractor()
+        try {
+            lector.setDataSource(context, Uri.parse(archivo.uri), null)
+            return (0 until lector.trackCount).map { lector.getTrackFormat(it) }
+        } finally {
+            lector.release()
+        }
+    }
+
+    private fun sonComunes(pistas: List<MediaFormat>) = pistas.mapNotNull { it.getString(MediaFormat.KEY_MIME) }
+        .all { it == MediaFormat.MIMETYPE_VIDEO_AVC || it == MediaFormat.MIMETYPE_AUDIO_AAC }
+
+    /** Averigua qué trae un archivo guardado. Falla con IOException si ya no está o no se puede leer. */
+    fun medio(context: Context, archivo: Archivo): Medio {
+        val lector = MediaMetadataRetriever()
+        try {
+            lector.setDataSource(context, Uri.parse(archivo.uri))
+            fun numero(clave: Int) = lector.extractMetadata(clave)?.toIntOrNull() ?: 0
+            val esVideo = lector.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_VIDEO) != null
+            val ancho = if (esVideo) numero(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH) else 0
+            val alto = if (esVideo) numero(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT) else 0
+            val acostado = numero(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION) % 180 != 0
+            val pistas = pistas(context, archivo)
+            val color = pistas.filter { it.containsKey(MediaFormat.KEY_COLOR_TRANSFER) }.map { it.getInteger(MediaFormat.KEY_COLOR_TRANSFER) }
+            return Medio(
+                segundos = numero(MediaMetadataRetriever.METADATA_KEY_DURATION) / 1000.0,
+                ancho = if (acostado) alto else ancho,
+                alto = if (acostado) ancho else alto,
+                conAudio = lector.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO) != null,
+                yaEsMp4 = lector.extractMetadata(MediaMetadataRetriever.METADATA_KEY_MIMETYPE) == "video/mp4" && sonComunes(pistas),
+                hdr = color.any { it == MediaFormat.COLOR_TRANSFER_HLG || it == MediaFormat.COLOR_TRANSFER_ST2084 },
+            )
+        } catch (e: RuntimeException) {
+            throw IOException("No se pudo leer ${archivo.uri}", e)
         } finally {
             lector.release()
         }
@@ -84,7 +135,23 @@ object Editor {
     }
 
     fun cancelar() {
-        proceso?.destroy()
+        val p = proceso ?: return
+        // Con un solo aviso ffmpeg primero intenta terminar el video, y eso puede tardar minutos. Al cuarto se cierra ya.
+        thread(name = "cancelar") {
+            var avisos = 0
+            while (avisos++ < MAX_AVISOS && !termino(p)) {
+                p.destroy()
+                Thread.sleep(150)
+            }
+        }
+    }
+
+    /** Process.isAlive no existe antes de Android 8. */
+    private fun termino(p: Process) = try {
+        p.exitValue()
+        true
+    } catch (e: IllegalThreadStateException) {
+        false
     }
 
     private fun correr(context: Context, orden: List<String>, segundos: Double, avance: (Int) -> Unit) {
@@ -119,5 +186,6 @@ object Editor {
         if (codigo != 0) throw IOException("ffmpeg terminó con $codigo: ${errores.joinToString("\n")}")
     }
 
+    private const val MAX_AVISOS = 20
     private val AVANCE = Regex("""^[a-z0-9_]+=.*""")
 }

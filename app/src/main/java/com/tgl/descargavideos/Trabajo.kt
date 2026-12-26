@@ -37,12 +37,13 @@ data class Pedido(
     }
 }
 
-/** Una fila de la cola: una descarga ([pedido]) o preparar un archivo para WhatsApp ([original]). */
+/** Una fila de la cola: una descarga ([pedido]), una [conversion] del [original] o preparar el [original] para WhatsApp. */
 data class Trabajo(
     val id: Long,
     val titulo: String,
     val pedido: Pedido? = null,
     val original: Archivo? = null,
+    val conversion: Conversion? = null,
     val fase: Fase = Fase.ESPERA,
     val mensaje: String = "En espera",
     val porcentaje: Int? = null,
@@ -50,7 +51,11 @@ data class Trabajo(
     /** Dirección de la imagen que publica la red. */
     val miniatura: String? = null,
 ) {
+    val paraWhatsapp get() = original != null && conversion == null
     val activo get() = fase == Fase.ESPERA || fase == Fase.EN_CURSO
 }
+
+/** Con varios archivos no se sabría cuál: se convierte desde el reproductor, que muestra uno a la vez. */
+fun List<Archivo>.convertible(): Archivo? = singleOrNull()?.takeIf { it.tipo != Tipo.FOTO }
 
 fun List<Archivo>.aJson(): JSONArray = JSONArray().also { a -> forEach { a.put(it.aJson()) } }

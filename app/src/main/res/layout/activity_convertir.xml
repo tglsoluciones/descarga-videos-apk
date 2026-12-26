@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+<com.google.android.material.appbar.MaterialToolbar
+    android:id="@+id/barra"
+    android:layout_width="match_parent"
+    android:layout_height="?attr/actionBarSize"
+    app:navigationIcon="@drawable/ic_volver"
+    app:navigationContentDescription="Volver"
+    app:title="Convertir o mejorar" />
+
+<ScrollView
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1">
+
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="18dp"
+    android:paddingEnd="18dp"
+    android:paddingBottom="16dp">
+
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+<FrameLayout
+    android:layout_width="96dp"
+    android:layout_height="72dp"
+    android:layout_marginEnd="14dp">
+
+<com.google.android.material.imageview.ShapeableImageView
+    android:id="@+id/miniatura"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/panel"
+    android:importantForAccessibility="no"
+    android:scaleType="centerCrop"
+    app:shapeAppearance="@style/Redondo12" />
+
+<ImageView
+    android:id="@+id/nota"
+    android:layout_width="28dp"
+    android:layout_height="28dp"
+    android:layout_gravity="center"
+    android:importantForAccessibility="no"
+    android:src="@drawable/ic_nota" />
+</FrameLayout>
+
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:orientation="vertical">
+
+<TextView
+    android:id="@+id/titulo"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:ellipsize="end"
+    android:maxLines="2"
+    android:textColor="?android:attr/textColorPrimary"
+    android:textSize="16sp"
+    android:textStyle="bold" />
+
+<TextView
+    android:id="@+id/detalle"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="2dp"
+    android:textColor="?android:attr/textColorSecondary"
+    android:textSize="14sp" />
+</LinearLayout>
+</LinearLayout>
+
+<LinearLayout
+    android:id="@+id/opciones"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:visibility="gone">
+
+<TextView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="18dp"
+    android:text="Formato"
+    android:textColor="?android:attr/textColorPrimary"
+    android:textSize="16sp"
+    android:textStyle="bold" />
+
+<com.google.android.material.chip.ChipGroup
+    android:id="@+id/formatos"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:contentDescription="Formato"
+    app:chipSpacingHorizontal="7dp"
+    app:chipSpacingVertical="0dp"
+    app:selectionRequired="true"
+    app:singleSelection="true">
+
+<com.google.android.material.chip.Chip
+    android:id="@+id/mp4"
+    style="@style/Ficha"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:checked="true"
+    android:text="MP4" />
+<com.google.android.material.chip.Chip
+    android:id="@+id/mp3"
+    style="@style/Ficha"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="MP3 (audio)" />
+<com.google.android.material.chip.Chip
+    android:id="@+id/m4a"
+    style="@style/Ficha"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="M4A (audio)" />
+<com.google.android.material.chip.Chip
+    android:id="@+id/gif"
+    style="@style/Ficha"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="GIF" />
+</com.google.android.material.chip.ChipGroup>
+
+<LinearLayout
+    android:id="@+id/zonaVideo"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+<TextView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="18dp"
+    android:text="Tamaño"
+    android:textColor="?android:attr/textColorPrimary"
+    android:textSize="16sp"
+    android:textStyle="bold" />
+
+<com.google.android.material.chip.ChipGroup
+    android:id="@+id/tamanos"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:contentDescription="Tamaño"
+    app:chipSpacingHorizontal="7dp"
+    app:chipSpacingVertical="0dp"
+    app:selectionRequired="true"
+    app:singleSelection="true">
+
+<com.google.android.material.chip.Chip
+    android:id="@+id/tamOriginal"
+    style="@style/Ficha"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:checked="true"
+    android:text="Original" />
+<com.google.android.material.chip.Chip
+    android:id="@+id/tam1080"
+    style="@style/Ficha"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="1080p" />
+<com.google.android.material.chip.Chip
+    android:id="@+id/tam720"
+    style="@style/Ficha"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="720p" />
+<com.google.android.material.chip.Chip
+    android:id="@+id/tam480"
+    style="@style/Ficha"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="480p" />
+</com.google.android.material.chip.ChipGroup>
+
+<TextView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="18dp"
+    android:text="Mejorar la imagen"
+    android:textColor="?android:attr/textColorPrimary"
+    android:textSize="16sp"
+    android:textStyle="bold" />
+
+<com.google.android.material.chip.ChipGroup
+    android:id="@+id/mejoras"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:contentDescription="Mejorar la imagen"
+    app:chipSpacingHorizontal="7dp"
+    app:chipSpacingVertical="0dp"
+    app:selectionRequired="true"
+    app:singleSelection="true">
+
+<com.google.android.material.chip.Chip
+    android:id="@+id/mejoraNo"
+    style="@style/Ficha"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:checked="true"
+    android:text="No" />
+<com.google.android.material.chip.Chip
+    android:id="@+id/mejoraSuave"
+    style="@style/Ficha"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="Suave" />
+<com.google.android.material.chip.Chip
+    android:id="@+id/mejoraFuerte"
+    style="@style/Ficha"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="Fuerte" />
+</com.google.android.material.chip.ChipGroup>
+
+<TextView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:text="Limpia los cuadritos y el ruido y da más nitidez. No recupera detalles que el video ya perdió."
+    android:textColor="?android:attr/textColorSecondary"
+    android:textSize="14sp" />
+
+<TextView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="18dp"
+    android:text="Peso del archivo"
+    android:textColor="?android:attr/textColorPrimary"
+    android:textSize="16sp"
+    android:textStyle="bold" />
+
+<com.google.android.material.chip.ChipGroup
+    android:id="@+id/pesos"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:contentDescription="Peso del archivo"
+    app:chipSpacingHorizontal="7dp"
+    app:chipSpacingVertical="0dp"
+    app:selectionRequired="true"
+    app:singleSelection="true">
+
+<com.google.android.material.chip.Chip
+    android:id="@+id/pesoNormal"
+    style="@style/Ficha"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:checked="true"
+    android:text="Mejor calidad" />
+<com.google.android.material.chip.Chip
+    android:id="@+id/pesoLiviano"
+    style="@style/Ficha"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="Más liviano" />
+</com.google.android.material.chip.ChipGroup>
+</LinearLayout>
+
+<com.google.android.material.materialswitch.MaterialSwitch
+    android:id="@+id/volumen"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="10dp"
+    android:minHeight="56dp"
+    android:text="Emparejar el volumen"
+    android:textSize="16sp" />
+
+<TextView
+    android:id="@+id/aviso"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="8dp"
+    android:accessibilityLiveRegion="polite"
+    android:textColor="?android:attr/textColorSecondary"
+    android:textSize="14sp" />
+</LinearLayout>
+</LinearLayout>
+</ScrollView>
+
+<com.google.android.material.button.MaterialButton
+    android:id="@+id/convertir"
+    android:layout_width="match_parent"
+    android:layout_height="56dp"
+    android:layout_marginStart="18dp"
+    android:layout_marginTop="8dp"
+    android:layout_marginEnd="18dp"
+    android:layout_marginBottom="12dp"
+    android:text="Convertir"
+    android:textSize="17sp" />
+</LinearLayout>

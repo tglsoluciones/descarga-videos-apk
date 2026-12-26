@@ -20,6 +20,7 @@ object Galeria {
         "mp4" to "video/mp4", "webm" to "video/webm", "mov" to "video/quicktime", "mkv" to "video/x-matroska",
         "m4a" to "audio/mp4", "mp3" to "audio/mpeg", "aac" to "audio/aac", "opus" to "audio/ogg", "ogg" to "audio/ogg",
         "jpg" to "image/jpeg", "png" to "image/png", "webp" to "image/webp", "heic" to "image/heic",
+        "gif" to "image/gif",
     )
 
     fun guardar(context: Context, archivo: File, red: Red?): Archivo {

@@ -11,6 +11,7 @@ import android.content.pm.ServiceInfo
 import android.net.Uri
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
@@ -76,8 +77,16 @@ class DescargaService : Service() {
     private fun atender(t: Trabajo) {
         sinSubtitulos = false
         try {
-            val archivos = if (t.pedido != null) descargar(t, t.pedido) else listOf(comprimir(t, t.original!!))
-            val mensaje = if (t.pedido != null) resumen(archivos) else "Listo para enviar por WhatsApp."
+            val archivos = when {
+                t.pedido != null -> descargar(t, t.pedido)
+                t.conversion != null -> listOf(convertir(t, t.original!!, t.conversion))
+                else -> listOf(comprimir(t, t.original!!))
+            }
+            val mensaje = when {
+                t.paraWhatsapp -> "Listo para enviar por WhatsApp."
+                t.conversion != null -> "Listo: ${t.conversion.etiqueta} ${donde(archivos)}."
+                else -> resumen(archivos)
+            }
             Cola.cambiar(t.id) { it.copy(fase = Fase.LISTO, mensaje = mensaje, porcentaje = null, archivos = archivos) }
             avisar(t.id, mensaje)
         } catch (e: Exception) {
@@ -87,7 +96,7 @@ class DescargaService : Service() {
                 return
             }
             Log.e(ETIQUETA, "Falló ${t.titulo}", e)
-            val mensaje = if (t.pedido != null) Errores.explicar(e.message.orEmpty()) else "No se pudo preparar el video."
+            val mensaje = if (t.pedido != null) Errores.explicar(e.message.orEmpty()) else Errores.explicarEdicion(e)
             Cola.cambiar(t.id) { it.copy(fase = Fase.FALLO, mensaje = mensaje, porcentaje = null) }
             avisar(t.id, mensaje)
         }
@@ -99,10 +108,12 @@ class DescargaService : Service() {
         val partes = listOfNotNull(
             cuantos(Tipo.VIDEO, "video", "videos"), cuantos(Tipo.FOTO, "foto", "fotos"), cuantos(Tipo.AUDIO, "audio", "audios")
         )
-        val donde = if (archivos.all { it.tipo == Tipo.AUDIO }) "en tu carpeta Música" else "en tu galería"
         val nota = if (sinSubtitulos) " Va sin subtítulos: la red no los entregó." else ""
-        return "Listo: ${partes.joinToString(" y ")} $donde.$nota"
+        return "Listo: ${partes.joinToString(" y ")} ${donde(archivos)}.$nota"
     }
+
+    private fun donde(archivos: List<Archivo>) =
+        if (archivos.all { it.tipo == Tipo.AUDIO }) "en tu carpeta Música" else "en tu galería"
 
     // ---- Descargas ----
 
@@ -218,30 +229,70 @@ class DescargaService : Service() {
         }
     }
 
-    // ---- WhatsApp ----
+    // ---- WhatsApp y conversiones ----
 
     private fun comprimir(t: Trabajo, original: Archivo): Archivo {
         informar(t.id, "Preparando para WhatsApp…", null)
-        Motor.preparar(applicationContext)
         val carpeta = File(cacheDir, "whatsapp").apply { mkdirs() }
         // WhatsApp copia el archivo al enviarlo; los de otros días ya no hacen falta.
         carpeta.listFiles().orEmpty().filter { System.currentTimeMillis() - it.lastModified() > UN_DIA }.forEach { it.delete() }
-        val copia = File(cacheDir, "original_${t.id}")
         val salida = File(carpeta, "video_${t.id}.mp4")
         try {
-            val entrada = contentResolver.openInputStream(Uri.parse(original.uri)) ?: throw IOException("El video ya no está")
-            entrada.use { e -> copia.outputStream().use { e.copyTo(it) } }
-            Editor.comprimir(applicationContext, copia, salida, Editor.segundos(copia)) { p ->
-                informar(t.id, "Preparando para WhatsApp… $p %", p)
+            conCopia(original) { copia, _ ->
+                Editor.comprimir(applicationContext, copia, salida, Editor.segundos(copia)) { p ->
+                    informar(t.id, "Preparando para WhatsApp… $p %", p)
+                }
+                revisar()
             }
-            revisar()
         } catch (e: Exception) {
             salida.delete()
             throw e
-        } finally {
-            copia.delete()
         }
         return Archivo(Galeria.paraCompartir(applicationContext, salida).toString(), Tipo.VIDEO, salida.length())
+    }
+
+    private fun convertir(t: Trabajo, original: Archivo, c: Conversion): Archivo {
+        val mensaje = if (c.mejora == Mejora.NO) "Convirtiendo" else "Mejorando"
+        informar(t.id, "$mensaje…", null)
+        return conCopia(original) { copia, carpeta ->
+            val medio = Editor.medio(applicationContext, original)
+            val salida = File(carpeta, "${nombreDeArchivo("${t.titulo} ${c.etiqueta}")}_${t.id}.${c.salida.extension}")
+            var ultimo = -1
+            Editor.convertir(applicationContext, copia, salida, medio, c) { p ->
+                if (p != ultimo) {
+                    ultimo = p
+                    informar(t.id, "$mensaje… $p %", p)
+                }
+            }
+            revisar()
+            informar(t.id, "Guardando…", null)
+            val guardado = Galeria.guardar(applicationContext, salida, Enlaces.red(c.enlace))
+            Historial.agregar(applicationContext, "${t.titulo} (${c.etiqueta})", c.enlace, null, listOf(guardado))
+            guardado
+        }
+    }
+
+    /** ffmpeg no puede leer directo de la galería, así que trabaja sobre una copia que se borra al final. */
+    private fun <T> conCopia(original: Archivo, hacer: (copia: File, carpeta: File) -> T): T {
+        Motor.preparar(applicationContext)
+        val carpeta = File(cacheDir, "trabajo")
+        // Si Android cerró la app a medias, lo que quedó puede pesar mucho.
+        carpeta.deleteRecursively()
+        carpeta.mkdirs()
+        val seguro = (getSystemService(Context.POWER_SERVICE) as PowerManager)
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "$ETIQUETA:conversion")
+        // Con la pantalla apagada el procesador se dormiría y no avanzaría.
+        seguro.acquire(MAX_CONVERSION)
+        try {
+            val copia = File(carpeta, "original")
+            val entrada = contentResolver.openInputStream(Uri.parse(original.uri)) ?: throw IOException("El archivo ya no está")
+            entrada.use { e -> copia.outputStream().use { e.copyTo(it) } }
+            revisar()
+            return hacer(copia, carpeta)
+        } finally {
+            if (seguro.isHeld) seguro.release()
+            carpeta.deleteRecursively()
+        }
     }
 
     // ---- Avisos ----
@@ -294,6 +345,7 @@ class DescargaService : Service() {
         private const val MAX_CORTES = 10
         private const val ESPERA_CORTE = 15 * 60 * 1000L
         private const val UN_DIA = 24 * 60 * 60 * 1000L
+        private const val MAX_CONVERSION = 6 * 60 * 60 * 1000L
 
         /** Hay que llamarlo después de agregar algo a la [Cola]. */
         fun empezar(context: Context) {

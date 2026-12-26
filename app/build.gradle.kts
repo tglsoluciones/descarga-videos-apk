@@ -18,12 +18,12 @@ android {
         applicationId = "com.tgl.descargavideos"
         minSdk = 24
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.2"
-        // Repositorio público con el código y las APK (en Releases); de ahí sale el aviso de versión nueva.
+        versionCode = 4
+        versionName = "1.3"
+        // Rama "apk" del repositorio público: ahí están la última APK y version.json, de donde sale el aviso de versión nueva.
         buildConfigField(
             "String", "AVISO_URL",
-            "\"https://api.github.com/repos/tglsoluciones/descarga-videos-apk/releases/latest\"",
+            "\"https://raw.githubusercontent.com/tglsoluciones/descarga-videos-apk/apk/version.json\"",
         )
         ndk { abiFilters += (project.findProperty("abis") as String? ?: "arm64-v8a,armeabi-v7a").split(",") }
     }

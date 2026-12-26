@@ -12,6 +12,17 @@ fun View.respetarBarras() = ViewCompat.setOnApplyWindowInsetsListener(this) { v,
     insets
 }
 
+/** Como [respetarBarras], pero el panel de abajo llega hasta el borde y su color queda detrás de la barra de navegación. */
+fun View.respetarBarras(panel: View) {
+    val margen = panel.paddingBottom
+    ViewCompat.setOnApplyWindowInsetsListener(this) { v, insets ->
+        val b = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
+        v.updatePadding(top = b.top)
+        panel.updatePadding(bottom = margen + b.bottom)
+        insets
+    }
+}
+
 fun reloj(segundos: Int): String {
     val h = segundos / 3600
     val m = segundos / 60 % 60

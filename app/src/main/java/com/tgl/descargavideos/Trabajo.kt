@@ -47,6 +47,8 @@ data class Trabajo(
     val mensaje: String = "En espera",
     val porcentaje: Int? = null,
     val archivos: List<Archivo> = emptyList(),
+    /** Dirección de la imagen que publica la red. */
+    val miniatura: String? = null,
 ) {
     val activo get() = fase == Fase.ESPERA || fase == Fase.EN_CURSO
 }

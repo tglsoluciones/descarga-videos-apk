@@ -1,52 +1,155 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    style="@style/Widget.Material3.CardView.Filled"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="12dp"
-    app:cardBackgroundColor="@color/tarjeta">
+    android:paddingBottom="16dp">
+
+<!-- Mientras baja -->
+<com.google.android.material.card.MaterialCardView
+    style="@style/Widget.Material3.CardView.Filled"
+    android:layout_width="match_parent"
+    android:layout_height="196dp"
+    android:id="@+id/grande"
+    app:cardBackgroundColor="@color/panel"
+    app:cardCornerRadius="18dp">
+
+<ImageView
+    android:id="@+id/portada"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:importantForAccessibility="no"
+    android:scaleType="centerCrop" />
+
+<View
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layout_gravity="bottom"
+    android:background="@drawable/forma_velo" />
 
 <LinearLayout
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:layout_gravity="bottom"
     android:orientation="vertical"
     android:paddingStart="16dp"
-    android:paddingTop="16dp"
     android:paddingEnd="16dp"
-    android:paddingBottom="4dp">
+    android:paddingBottom="16dp">
 
 <TextView
-    android:id="@+id/titulo"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:textColor="?android:attr/textColorPrimary"
+    android:textSize="17sp"
+    android:id="@+id/titulo"
     android:ellipsize="end"
     android:maxLines="2"
-    android:textStyle="bold"
-    android:textColor="?android:attr/textColorPrimary"
-    android:textSize="15sp" />
+    android:textStyle="bold" />
+
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
 
 <TextView
     android:id="@+id/estado"
-    android:layout_width="match_parent"
+    android:layout_width="0dp"
     android:layout_height="wrap_content"
-    android:layout_marginTop="4dp"
-    android:textColor="?android:attr/textColorSecondary"
+    android:layout_weight="1"
+    android:textColor="?android:attr/textColorPrimary"
     android:textSize="14sp" />
+
+<com.google.android.material.button.MaterialButton
+    android:id="@+id/cancelar"
+    style="@style/Widget.Material3.Button.TextButton"
+    android:layout_width="wrap_content"
+    android:layout_height="48dp"
+    android:layout_marginEnd="-12dp"
+    android:minWidth="0dp"
+    android:text="Cancelar"
+    android:textColor="?android:attr/textColorPrimary" />
+</LinearLayout>
 
 <com.google.android.material.progressindicator.LinearProgressIndicator
     android:id="@+id/barra"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="12dp"
-    android:max="100" />
+    android:max="100"
+    app:indicatorTrackGapSize="0dp"
+    app:trackColor="#40FFFFFF"
+    app:trackCornerRadius="4dp"
+    app:trackStopIndicatorSize="0dp"
+    app:trackThickness="7dp" />
+</LinearLayout>
+</com.google.android.material.card.MaterialCardView>
+
+<!-- En espera, lista o fallida -->
+<FrameLayout
+    android:id="@+id/chica"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
 
 <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal">
+
+<FrameLayout
+    android:layout_width="92dp"
+    android:layout_height="68dp"
+    android:layout_marginTop="4dp"
+    android:layout_marginEnd="14dp">
+
+<com.google.android.material.imageview.ShapeableImageView
+    android:id="@+id/miniatura"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/panel"
+    android:importantForAccessibility="no"
+    android:scaleType="centerCrop"
+    app:shapeAppearance="@style/Redondo12" />
+
+<ImageView
+    android:id="@+id/nota"
+    android:layout_width="28dp"
+    android:layout_height="28dp"
+    android:layout_gravity="center"
+    android:importantForAccessibility="no"
+    android:src="@drawable/ic_nota" />
+</FrameLayout>
+
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:orientation="vertical">
+
+<TextView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginEnd="38dp"
+    android:textColor="?android:attr/textColorPrimary"
+    android:textSize="15sp"
+    android:id="@+id/tituloChica"
+    android:ellipsize="end"
+    android:maxLines="2"
+    android:textStyle="bold" />
+
+<TextView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:textColor="?android:attr/textColorSecondary"
+    android:textSize="14sp"
+    android:id="@+id/estadoChica"
+    android:layout_marginTop="3dp" />
+
+<com.google.android.material.chip.ChipGroup
     android:id="@+id/acciones"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginStart="-12dp"
-    android:orientation="horizontal">
+    android:layout_marginStart="-10dp"
+    app:chipSpacing="0dp">
 
 <com.google.android.material.button.MaterialButton
     android:id="@+id/ver"
@@ -54,6 +157,8 @@
     android:layout_width="wrap_content"
     android:layout_height="48dp"
     android:minWidth="0dp"
+    android:paddingStart="10dp"
+    android:paddingEnd="10dp"
     android:text="Ver" />
 <com.google.android.material.button.MaterialButton
     android:id="@+id/compartir"
@@ -61,6 +166,8 @@
     android:layout_width="wrap_content"
     android:layout_height="48dp"
     android:minWidth="0dp"
+    android:paddingStart="10dp"
+    android:paddingEnd="10dp"
     android:text="Compartir" />
 <com.google.android.material.button.MaterialButton
     android:id="@+id/whatsapp"
@@ -68,36 +175,32 @@
     android:layout_width="wrap_content"
     android:layout_height="48dp"
     android:minWidth="0dp"
+    android:paddingStart="10dp"
+    android:paddingEnd="10dp"
     android:text="WhatsApp" />
-</LinearLayout>
-
-<LinearLayout
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:layout_marginStart="-12dp"
-    android:orientation="horizontal">
-
-<com.google.android.material.button.MaterialButton
-    android:id="@+id/cancelar"
-    style="@style/Widget.Material3.Button.TextButton"
-    android:layout_width="wrap_content"
-    android:layout_height="48dp"
-    android:minWidth="0dp"
-    android:text="Cancelar" />
 <com.google.android.material.button.MaterialButton
     android:id="@+id/reintentar"
     style="@style/Widget.Material3.Button.TextButton"
     android:layout_width="wrap_content"
     android:layout_height="48dp"
     android:minWidth="0dp"
+    android:paddingStart="10dp"
+    android:paddingEnd="10dp"
     android:text="Reintentar" />
-<com.google.android.material.button.MaterialButton
+</com.google.android.material.chip.ChipGroup>
+</LinearLayout>
+</LinearLayout>
+
+<ImageButton
     android:id="@+id/quitar"
-    style="@style/Widget.Material3.Button.TextButton"
-    android:layout_width="wrap_content"
+    android:layout_width="48dp"
     android:layout_height="48dp"
-    android:minWidth="0dp"
-    android:text="Quitar de la lista" />
-</LinearLayout>
-</LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+    android:layout_gravity="end|top"
+    android:background="?attr/selectableItemBackgroundBorderless"
+    android:paddingStart="12dp"
+    android:paddingEnd="0dp"
+    android:paddingBottom="22dp"
+    android:scaleType="center"
+    android:src="@drawable/ic_quitar" />
+</FrameLayout>
+</FrameLayout>

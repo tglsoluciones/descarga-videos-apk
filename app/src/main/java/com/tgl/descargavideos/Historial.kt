@@ -2,6 +2,7 @@ package com.tgl.descargavideos
 
 import android.content.Context
 import android.net.Uri
+import android.text.format.Formatter
 import android.util.Log
 import org.json.JSONArray
 import org.json.JSONObject
@@ -13,7 +14,13 @@ data class Registro(
     val enlace: String,
     val descripcion: String?,
     val archivos: List<Archivo>,
-)
+) {
+    fun resumen(context: Context) = listOfNotNull(
+        Enlaces.red(enlace)?.nombre,
+        if (archivos.size > 1) "${archivos.size} archivos" else null,
+        Formatter.formatShortFileSize(context, archivos.sumOf { it.bytes }),
+    ).joinToString(" · ")
+}
 
 /** Lo descargado con la app, de lo más nuevo a lo más viejo. El id es la fecha en milisegundos. */
 object Historial {

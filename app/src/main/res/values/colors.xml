@@ -1,8 +1,12 @@
 <resources>
-    <color name="fondo">#FBFAFD</color>
-    <color name="tarjeta">#EFEDF3</color>
-    <color name="acento">#D6244A</color>
-    <color name="acento_suave">#FFD9DE</color>
-    <color name="sobre_acento_suave">#40000F</color>
-    <bool name="barras_claras">true</bool>
+    <color name="fondo">#0F2226</color>
+    <color name="panel">#19343A</color>
+    <color name="relieve">#24474E</color>
+    <color name="texto">#EEF3EE</color>
+    <color name="texto_suave">#A9BFC0</color>
+    <color name="acento">#F7A046</color>
+    <color name="sobre_acento">#2A1600</color>
+    <color name="acento_oscuro">#8A4B00</color>
+    <color name="error">#FFB4A0</color>
+    <color name="velo">#E60A181B</color>
 </resources>

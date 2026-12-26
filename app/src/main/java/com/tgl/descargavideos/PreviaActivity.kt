@@ -4,7 +4,6 @@ import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.util.Log
 import android.widget.RadioButton
@@ -57,11 +56,7 @@ class PreviaModelo(app: Application) : AndroidViewModel(app) {
             _resultado.postValue(r)
             val miniatura = (r as? Resultado.Bien)?.publicacion?.miniatura ?: return@thread
             try {
-                val bytes = Internet.bytes(miniatura, enlace)
-                val medidas = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, medidas)
-                val opciones = BitmapFactory.Options().apply { inSampleSize = maxOf(1, medidas.outWidth / 1000) }
-                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opciones)?.let(_imagen::postValue)
+                Miniaturas.decodificar(Internet.bytes(miniatura, enlace))?.let(_imagen::postValue)
             } catch (e: Exception) {
                 Log.w("DescargaVideos", "Sin miniatura", e)
             }

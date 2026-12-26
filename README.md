@@ -4,7 +4,7 @@ App para Android que guarda en el teléfono videos, fotos y audio de Instagram, 
 
 ## Instalar
 
-Descarga el archivo `.apk` de la [última versión](https://github.com/tglsoluciones/descarga-videos-apk/releases/latest) y ábrelo en el teléfono. Necesita Android 7 o posterior.
+Descarga la [última versión](https://github.com/tglsoluciones/descarga-videos-apk/raw/apk/DescargaVideos.apk) y ábrela en el teléfono. Necesita Android 7 o posterior.
 
 Usa la app solo con contenido propio o que tengas permiso de guardar.
 

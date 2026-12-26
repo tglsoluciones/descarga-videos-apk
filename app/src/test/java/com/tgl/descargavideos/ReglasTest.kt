@@ -65,11 +65,12 @@ class ReglasTest {
     }
 
     @Test fun avisaSoloSiHayVersionMayorConApk() {
-        fun release(tag: String, archivo: String) =
-            JSONObject("""{"tag_name":"$tag","body":"novedades","assets":[{"browser_download_url":"https://g/$archivo"}]}""")
-        assertEquals("https://g/a.apk", VersionNueva.leer(release("v1.10", "a.apk"), "1.9")?.url)
-        assertNull(VersionNueva.leer(release("v1.2", "a.apk"), "1.2"))
-        assertNull(VersionNueva.leer(release("v1.1", "a.apk"), "1.2"))
-        assertNull(VersionNueva.leer(release("v2.0", "notas.txt"), "1.2"))
+        fun aviso(version: String, apk: String) =
+            JSONObject("""{"version":"$version","apk":"$apk","novedades":"novedades"}""")
+        assertEquals("https://g/a.apk", VersionNueva.leer(aviso("1.10", "https://g/a.apk"), "1.9")?.url)
+        assertNull(VersionNueva.leer(aviso("1.2", "https://g/a.apk"), "1.2"))
+        assertNull(VersionNueva.leer(aviso("1.1", "https://g/a.apk"), "1.2"))
+        assertNull(VersionNueva.leer(aviso("2.0", "https://g/notas.txt"), "1.2"))
+        assertNull(VersionNueva.leer(aviso("2.0", "http://g/a.apk"), "1.2"))
     }
 }

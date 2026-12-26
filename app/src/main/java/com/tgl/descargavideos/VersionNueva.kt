@@ -4,7 +4,7 @@ import android.content.Context
 import android.util.Log
 import org.json.JSONObject
 
-/** Una versión de la app más nueva que la instalada, publicada en los Releases de GitHub (BuildConfig.AVISO_URL). */
+/** Una versión de la app más nueva que la instalada, anunciada en el version.json del repositorio (BuildConfig.AVISO_URL). */
 data class VersionNueva(val nombre: String, val url: String, val novedades: String?) {
     companion object {
         private const val UN_DIA = 24 * 60 * 60 * 1000L
@@ -22,13 +22,12 @@ data class VersionNueva(val nombre: String, val url: String, val novedades: Stri
             }
         }
 
-        /** Interpreta un release de GitHub, con etiquetas como "v1.3". */
-        fun leer(release: JSONObject, instalada: String): VersionNueva? {
-            val nombre = release.texto("tag_name")?.removePrefix("v") ?: return null
+        /** Interpreta un version.json: {"version": "1.4", "apk": "https://…", "novedades": "…"}. */
+        fun leer(aviso: JSONObject, instalada: String): VersionNueva? {
+            val nombre = aviso.texto("version") ?: return null
             if (!esMayor(nombre, instalada)) return null
-            val url = release.optJSONArray("assets")?.objetos()
-                ?.firstNotNullOfOrNull { a -> a.texto("browser_download_url")?.takeIf { it.endsWith(".apk") } } ?: return null
-            return VersionNueva(nombre, url, release.texto("body"))
+            val url = aviso.texto("apk")?.takeIf { it.startsWith("https://") && it.endsWith(".apk") } ?: return null
+            return VersionNueva(nombre, url, aviso.texto("novedades"))
         }
 
         private fun esMayor(a: String, b: String): Boolean {

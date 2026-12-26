@@ -58,7 +58,7 @@ class HistorialActivity : AppCompatActivity() {
         menu.show()
     }
 
-    private fun abrir(r: Registro) = Compartir.abrir(this, r.archivos.first())
+    private fun abrir(r: Registro) = Compartir.abrir(this, r.archivos, r.titulo)
 
     private fun borrar(r: Registro) {
         MaterialAlertDialogBuilder(this)

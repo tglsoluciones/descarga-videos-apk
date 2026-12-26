@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Tema" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/acento</item>
         <item name="colorOnPrimary">@color/sobre_acento</item>
@@ -34,6 +34,13 @@
         <item name="materialButtonStyle">@style/Boton</item>
         <item name="popupMenuStyle">@style/Menu</item>
         <item name="textAppearanceLargePopupMenu">@style/Letra.Menu</item>
+    </style>
+
+    <style name="Tema.Reproductor">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:statusBarColor">@android:color/black</item>
+        <item name="android:navigationBarColor">@android:color/black</item>
+        <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="27">shortEdges</item>
     </style>
 
     <style name="Letra" />

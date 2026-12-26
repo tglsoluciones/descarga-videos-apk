@@ -17,7 +17,14 @@ object Compartir {
     const val ETIQUETA = "Descarga Videos"
     private val WHATSAPP = listOf("com.whatsapp" to "WhatsApp", "com.whatsapp.w4b" to "WhatsApp Business")
 
-    fun abrir(a: Activity, archivo: Archivo) = lanzar(
+    /** Los videos y el audio se ven en la app; las fotos, en la galería. */
+    fun abrir(a: Activity, archivos: List<Archivo>, titulo: String) {
+        val primero = archivos.first()
+        if (primero.tipo == Tipo.FOTO) abrirConOtra(a, primero)
+        else a.startActivity(ReproductorActivity.intent(a, archivos.filter { it.tipo != Tipo.FOTO }, titulo))
+    }
+
+    fun abrirConOtra(a: Activity, archivo: Archivo) = lanzar(
         a,
         Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(archivo.uri), archivo.tipo.mime)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),

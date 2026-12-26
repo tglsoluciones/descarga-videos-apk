@@ -1,15 +1,106 @@
 <resources>
-    <style name="Tema" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Tema" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/acento</item>
-        <item name="colorOnPrimary">#FFFFFF</item>
-        <item name="colorPrimaryContainer">@color/acento_suave</item>
-        <item name="colorOnPrimaryContainer">@color/sobre_acento_suave</item>
-        <item name="colorSecondaryContainer">@color/acento_suave</item>
-        <item name="colorOnSecondaryContainer">@color/sobre_acento_suave</item>
+        <item name="colorOnPrimary">@color/sobre_acento</item>
+        <item name="colorPrimaryContainer">@color/relieve</item>
+        <item name="colorOnPrimaryContainer">@color/texto</item>
+        <item name="colorSecondary">@color/acento</item>
+        <item name="colorOnSecondary">@color/sobre_acento</item>
+        <item name="colorSecondaryContainer">@color/relieve</item>
+        <item name="colorOnSecondaryContainer">@color/texto</item>
         <item name="colorSurface">@color/fondo</item>
+        <item name="colorOnSurface">@color/texto</item>
+        <item name="colorOnSurfaceVariant">@color/texto_suave</item>
+        <item name="colorSurfaceContainer">@color/panel</item>
+        <item name="colorSurfaceContainerHigh">@color/panel</item>
+        <item name="colorSurfaceContainerHighest">@color/relieve</item>
+        <item name="colorSurfaceInverse">@color/texto</item>
+        <item name="colorOnSurfaceInverse">@color/fondo</item>
+        <item name="colorPrimaryInverse">@color/acento_oscuro</item>
+        <item name="colorOutline">@color/texto_suave</item>
+        <item name="colorError">@color/error</item>
+        <item name="android:textColorPrimary">@color/texto</item>
+        <item name="android:textColorSecondary">@color/texto_suave</item>
         <item name="android:windowBackground">@color/fondo</item>
         <item name="android:statusBarColor">@color/fondo</item>
-        <item name="android:windowLightStatusBar">@bool/barras_claras</item>
-        <item name="android:navigationBarColor">@android:color/black</item>
+        <item name="android:navigationBarColor">@color/fondo</item>
+        <item name="android:fontFamily">@font/archivo</item>
+        <item name="fontFamily">@font/archivo</item>
+        <item name="textAppearanceHeadlineSmall">@style/Letra.Titulo</item>
+        <item name="textAppearanceTitleLarge">@style/Letra.Barra</item>
+        <item name="textAppearanceLabelLarge">@style/Letra.Boton</item>
+        <item name="textAppearanceBodyLarge">@style/Letra.Grande</item>
+        <item name="textAppearanceBodyMedium">@style/Letra.Media</item>
+        <item name="materialButtonStyle">@style/Boton</item>
+        <item name="popupMenuStyle">@style/Menu</item>
+        <item name="textAppearanceLargePopupMenu">@style/Letra.Menu</item>
+    </style>
+
+    <style name="Letra" />
+    <style name="Letra.Titulo" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="fontFamily">@font/archivo</item>
+        <item name="android:fontFamily">@font/archivo</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">20sp</item>
+    </style>
+    <style name="Letra.Barra" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">@font/archivo</item>
+        <item name="android:fontFamily">@font/archivo</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="Letra.Boton" parent="TextAppearance.Material3.LabelLarge">
+        <item name="fontFamily">@font/archivo</item>
+        <item name="android:fontFamily">@font/archivo</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+    <style name="Letra.Grande" parent="TextAppearance.Material3.BodyLarge">
+        <item name="fontFamily">@font/archivo</item>
+        <item name="android:fontFamily">@font/archivo</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="Letra.Media" parent="TextAppearance.Material3.BodyMedium">
+        <item name="fontFamily">@font/archivo</item>
+        <item name="android:fontFamily">@font/archivo</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="Letra.Menu" parent="TextAppearance.AppCompat.Widget.PopupMenu.Large">
+        <item name="android:fontFamily">@font/archivo</item>
+        <item name="android:textColor">@color/fondo</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="Menu" parent="Widget.Material3.PopupMenu">
+        <item name="android:popupBackground">@drawable/forma_menu</item>
+    </style>
+
+    <style name="Boton" parent="Widget.Material3.Button">
+        <item name="cornerRadius">16dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+    <style name="Boton.Suave" parent="Widget.Material3.Button.TonalButton">
+        <item name="cornerRadius">12dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+
+    <style name="Ficha" parent="Widget.Material3.Chip.Filter">
+        <item name="android:textAppearance">@style/Letra.Boton</item>
+        <item name="android:textColor">@color/ficha_texto</item>
+        <item name="chipBackgroundColor">@color/ficha_fondo</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="chipMinHeight">40dp</item>
+        <item name="chipCornerRadius">12dp</item>
+        <item name="shapeAppearance">@style/Redondo12</item>
+        <item name="checkedIconVisible">false</item>
+    </style>
+
+    <style name="Redondo12" parent="">
+        <item name="cornerSize">12dp</item>
+    </style>
+    <style name="Redondo18" parent="">
+        <item name="cornerSize">18dp</item>
     </style>
 </resources>

@@ -11,14 +11,27 @@
     android:paddingEnd="4dp"
     android:paddingBottom="8dp">
 
+<FrameLayout
+    android:layout_width="96dp"
+    android:layout_height="72dp">
+
 <com.google.android.material.imageview.ShapeableImageView
     android:id="@+id/miniatura"
-    android:layout_width="72dp"
-    android:layout_height="72dp"
-    android:background="@color/tarjeta"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/panel"
     android:importantForAccessibility="no"
     android:scaleType="centerCrop"
-    app:shapeAppearance="@style/ShapeAppearance.Material3.Corner.Small" />
+    app:shapeAppearance="@style/Redondo12" />
+
+<ImageView
+    android:id="@+id/nota"
+    android:layout_width="28dp"
+    android:layout_height="28dp"
+    android:layout_gravity="center"
+    android:importantForAccessibility="no"
+    android:src="@drawable/ic_nota" />
+</FrameLayout>
 
 <LinearLayout
     android:layout_width="0dp"
@@ -34,7 +47,8 @@
     android:ellipsize="end"
     android:maxLines="2"
     android:textColor="?android:attr/textColorPrimary"
-    android:textSize="16sp" />
+    android:textSize="16sp"
+    android:textStyle="bold" />
 
 <TextView
     android:id="@+id/detalle"

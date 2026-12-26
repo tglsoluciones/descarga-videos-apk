@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:background="?attr/selectableItemBackground"
+    android:orientation="vertical">
+
+<FrameLayout
+    android:layout_width="match_parent"
+    android:layout_height="104dp">
+
+<com.google.android.material.imageview.ShapeableImageView
+    android:id="@+id/miniatura"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/panel"
+    android:importantForAccessibility="no"
+    android:scaleType="centerCrop"
+    app:shapeAppearance="@style/Redondo12" />
+
+<ImageView
+    android:id="@+id/nota"
+    android:layout_width="36dp"
+    android:layout_height="36dp"
+    android:layout_gravity="center"
+    android:importantForAccessibility="no"
+    android:src="@drawable/ic_nota" />
+
+<ImageView
+    android:id="@+id/ver"
+    android:layout_width="32dp"
+    android:layout_height="32dp"
+    android:layout_gravity="bottom|end"
+    android:layout_margin="8dp"
+    android:background="@drawable/forma_ver_chica"
+    android:importantForAccessibility="no"
+    android:padding="8dp"
+    android:src="@drawable/ic_ver"
+    app:tint="@color/texto" />
+</FrameLayout>
+
+<TextView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:textColor="?android:attr/textColorPrimary"
+    android:textSize="14sp"
+    android:id="@+id/titulo"
+    android:layout_marginTop="8dp"
+    android:ellipsize="end"
+    android:maxLines="1"
+    android:textStyle="bold" />
+
+<TextView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:textColor="?android:attr/textColorSecondary"
+    android:textSize="13sp"
+    android:id="@+id/detalle"
+    android:layout_marginTop="2dp"
+    android:ellipsize="end"
+    android:maxLines="1" />
+
+</LinearLayout>

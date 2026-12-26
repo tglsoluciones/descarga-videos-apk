@@ -151,7 +151,7 @@ class DescargaService : Service() {
         val publicacion = Motor.consultar(applicationContext, pedido.enlace, PROCESO)
             ?: throw IOException("no video")
         revisar()
-        Cola.cambiar(id) { it.copy(titulo = publicacion.titulo) }
+        Cola.cambiar(id) { it.copy(titulo = publicacion.titulo, miniatura = publicacion.miniatura) }
 
         val carpeta = carpetaDe(pedido)
         val listos = mutableListOf<File>()

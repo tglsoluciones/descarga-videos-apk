@@ -9,17 +9,24 @@ data class VersionNueva(val nombre: String, val url: String, val novedades: Stri
     companion object {
         private const val UN_DIA = 24 * 60 * 60 * 1000L
 
+        private fun ajustes(context: Context) = context.getSharedPreferences("ajustes", Context.MODE_PRIVATE)
+
+        /** Revisión automática: como mucho una vez al día, y calla si no hay conexión. */
         fun buscar(context: Context): VersionNueva? {
-            val ajustes = context.getSharedPreferences("ajustes", Context.MODE_PRIVATE)
-            if (System.currentTimeMillis() - ajustes.getLong("version_revisada", 0) < UN_DIA) return null
+            if (System.currentTimeMillis() - ajustes(context).getLong("version_revisada", 0) < UN_DIA) return null
             return try {
-                val nueva = leer(JSONObject(String(Internet.bytes(BuildConfig.AVISO_URL))), BuildConfig.VERSION_NAME)
-                ajustes.edit().putLong("version_revisada", System.currentTimeMillis()).apply()
-                nueva
+                revisar(context)
             } catch (e: Exception) {
                 Log.w("DescargaVideos", "No se pudo revisar si hay versión nueva", e)
                 null
             }
+        }
+
+        /** Revisa ahora mismo. Devuelve null si ya está la última y lanza una excepción si no se pudo revisar. */
+        fun revisar(context: Context): VersionNueva? {
+            val nueva = leer(JSONObject(String(Internet.bytes(BuildConfig.AVISO_URL))), BuildConfig.VERSION_NAME)
+            ajustes(context).edit().putLong("version_revisada", System.currentTimeMillis()).apply()
+            return nueva
         }
 
         /** Interpreta un version.json: {"version": "1.4", "apk": "https://…", "novedades": "…"}. */

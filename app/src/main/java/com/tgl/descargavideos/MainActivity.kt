@@ -5,17 +5,31 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
+import android.view.View
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.Space
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.PopupMenu
 import androidx.core.content.ContextCompat
+import androidx.core.view.MenuItemCompat
+import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
+import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.tgl.descargavideos.databinding.ActivityMainBinding
+import com.tgl.descargavideos.databinding.FichaChicaBinding
+import com.tgl.descargavideos.databinding.FichaGrandeBinding
 import com.tgl.descargavideos.databinding.FilaTrabajoBinding
 import kotlin.concurrent.thread
 
@@ -23,6 +37,9 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var vista: ActivityMainBinding
     private val filas = mutableMapOf<Long, FilaTrabajoBinding>()
+    private var terminados = emptySet<Long>()
+    private var recientes: List<Registro>? = null
+    private var buscandoVersion = false
     private val ajustes by lazy { getSharedPreferences("ajustes", Context.MODE_PRIVATE) }
 
     private val permiso = registerForActivityResult(ActivityResultContracts.RequestPermission()) { dado ->
@@ -42,11 +59,21 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         vista = ActivityMainBinding.inflate(layoutInflater)
         setContentView(vista.root)
-        vista.raiz.respetarBarras()
+        vista.raiz.respetarBarras(vista.panel)
+        // En Android 14 o anterior la barra de navegación no es transparente.
+        @Suppress("DEPRECATION")
+        window.navigationBarColor = ContextCompat.getColor(this, R.color.panel)
 
         vista.pegar.setOnClickListener { pegar() }
         vista.descargar.setOnClickListener { pedir(vista.enlace.text.toString()) }
-        vista.historial.setOnClickListener { startActivity(Intent(this, HistorialActivity::class.java)) }
+        vista.limpiar.setOnClickListener { vista.enlace.setText("") }
+        vista.enlace.doAfterTextChanged {
+            vista.limpiar.isVisible = !it.isNullOrEmpty()
+            vista.iconoEnlace.isVisible = it.isNullOrEmpty()
+            vista.error.isVisible = false
+        }
+        vista.verTodo.setOnClickListener { abrirHistorial() }
+        vista.menu.setOnClickListener { abrirMenu() }
         prepararCalidades()
         Cola.abrir(applicationContext)
         Cola.lista.observe(this, ::mostrar)
@@ -55,6 +82,12 @@ class MainActivity : AppCompatActivity() {
             recibir(intent)
             thread { VersionNueva.buscar(applicationContext)?.let { runOnUiThread { ofrecerVersion(it) } } }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // En el historial se pudo borrar algo.
+        mostrarRecientes()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -96,7 +129,7 @@ class MainActivity : AppCompatActivity() {
         if (enlaces.isEmpty() || clave == ajustes.getString("copiado", null) || clave in vista.enlace.text.toString()) return
         ajustes.edit().putString("copiado", clave).apply()
         val texto = if (enlaces.size == 1) "Copiaste un enlace de ${Enlaces.red(enlaces.first())?.nombre}" else "Copiaste ${enlaces.size} enlaces"
-        Snackbar.make(vista.raiz, texto, 10_000).setAction("Descargar") { pedir(clave) }.show()
+        Snackbar.make(vista.raiz, texto, 10_000).setAnchorView(vista.panel).setAction("Descargar") { pedir(clave) }.show()
     }
 
     /** Suma lo copiado a lo que ya haya, para juntar varios enlaces. */
@@ -109,17 +142,17 @@ class MainActivity : AppCompatActivity() {
         val nuevos = Enlaces.buscarTodos(texto)
         val antes = Enlaces.buscarTodos(vista.enlace.text.toString())
         vista.enlace.setText(if (nuevos.isEmpty()) texto else (antes + nuevos).distinct().joinToString("\n"))
-        vista.campo.error = null
     }
 
     private fun pedir(texto: String) {
         val enlaces = Enlaces.buscarTodos(texto)
         if (enlaces.isEmpty()) {
             vista.enlace.setText(texto)
-            vista.campo.error = "Pega un enlace de Instagram, TikTok, Facebook, X o YouTube"
+            vista.error.text = "Pega un enlace de Instagram, TikTok, Facebook, X o YouTube"
+            vista.error.isVisible = true
             return
         }
-        vista.campo.error = null
+        vista.error.isVisible = false
         val calidad = calidadElegida()
         when {
             calidad != Calidad.Preguntar -> encolar(enlaces, calidad)
@@ -139,6 +172,7 @@ class MainActivity : AppCompatActivity() {
     private fun encolar(enlaces: List<String>, calidad: Calidad) {
         enlaces.forEach { Cola.agregar(Pedido(it, calidad)) }
         vista.enlace.setText("")
+        vista.contenido.smoothScrollTo(0, 0)
         empezar()
     }
 
@@ -165,6 +199,10 @@ class MainActivity : AppCompatActivity() {
         )
         val guardada = calidadElegida()
         vista.calidades.check(chips.entries.firstOrNull { it.value == guardada }?.key ?: vista.calidadPreguntar.id)
+        // La calidad elegida puede haber quedado fuera de la pantalla.
+        vista.filaCalidades.post {
+            findViewById<View>(vista.calidades.checkedChipId)?.let { vista.filaCalidades.scrollTo(it.left, 0) }
+        }
         vista.calidades.setOnCheckedStateChangeListener { _, ids ->
             val elegida = chips[ids.firstOrNull()] ?: return@setOnCheckedStateChangeListener
             ajustes.edit().putString("calidad", elegida.clave).apply()
@@ -190,31 +228,62 @@ class MainActivity : AppCompatActivity() {
             Cola.quitar(it.id)
             Compartir.abrirWhatsapp(this, it.archivos)
         }
+        vista.tituloCola.isVisible = trabajos.isNotEmpty()
+        vista.tituloCola.text = if (trabajos.any { it.activo }) "Bajando ahora" else "Descargas"
+        val ahora = trabajos.filter { it.fase == Fase.LISTO }.map { it.id }.toSet()
+        if (ahora != terminados) {
+            terminados = ahora
+            mostrarRecientes()
+        }
+        vista.vacio.isVisible = trabajos.isEmpty() && recientes.isNullOrEmpty()
     }
 
     private fun llenar(fila: FilaTrabajoBinding, t: Trabajo) {
+        val enCurso = t.fase == Fase.EN_CURSO
+        fila.grande.isVisible = enCurso
+        fila.chica.isVisible = !enCurso
+        ponerMiniatura(if (enCurso) fila.portada else fila.miniatura, t)
+        if (enCurso) llenarEnCurso(fila, t) else llenarQuieto(fila, t)
+    }
+
+    private fun ponerMiniatura(imagen: ImageView, t: Trabajo) {
+        val archivo = t.archivos.firstOrNull() ?: t.original
+        when {
+            archivo != null -> Miniaturas.poner(imagen, archivo)
+            t.miniatura != null && t.pedido != null -> Miniaturas.poner(imagen, t.miniatura, t.pedido.enlace)
+            else -> Miniaturas.quitar(imagen)
+        }
+    }
+
+    private fun llenarEnCurso(fila: FilaTrabajoBinding, t: Trabajo) {
         fila.titulo.text = t.titulo
         fila.estado.text = t.mensaje
         val indeterminada = t.porcentaje == null
         if (fila.barra.isIndeterminate != indeterminada) {
             // El componente no permite cambiar de modo mientras está visible.
-            fila.barra.isVisible = false
+            fila.barra.isInvisible = true
             fila.barra.isIndeterminate = indeterminada
         }
-        fila.barra.isVisible = t.fase == Fase.EN_CURSO
+        fila.barra.isInvisible = false
         t.porcentaje?.let { fila.barra.setProgressCompat(it, true) }
+        fila.cancelar.setOnClickListener { DescargaService.cancelar(this, t.id) }
+    }
+
+    private fun llenarQuieto(fila: FilaTrabajoBinding, t: Trabajo) {
+        fila.tituloChica.text = t.titulo
+        fila.estadoChica.text = t.mensaje
+        fila.nota.isVisible = t.archivos.firstOrNull()?.tipo == Tipo.AUDIO
+        fila.quitar.contentDescription = if (t.activo) "Cancelar" else "Quitar de la lista"
+        fila.quitar.setOnClickListener { if (t.activo) DescargaService.cancelar(this, t.id) else Cola.quitar(t.id) }
 
         val hecho = t.fase == Fase.LISTO && t.pedido != null
-        fila.cancelar.isVisible = t.activo
-        fila.cancelar.setOnClickListener { DescargaService.cancelar(this, t.id) }
+        listOf(fila.ver, fila.compartir, fila.whatsapp).forEach { it.isVisible = hecho }
         fila.reintentar.isVisible = t.fase == Fase.FALLO
+        fila.acciones.isVisible = hecho || t.fase == Fase.FALLO
         fila.reintentar.setOnClickListener {
             Cola.cambiar(t.id) { it.copy(fase = Fase.ESPERA, mensaje = "En espera") }
             empezar()
         }
-        fila.quitar.isVisible = !t.activo
-        fila.quitar.setOnClickListener { Cola.quitar(t.id) }
-        fila.acciones.isVisible = hecho
         if (hecho) {
             fila.ver.text = if (t.archivos.first().tipo == Tipo.AUDIO) "Escuchar" else "Ver"
             fila.ver.setOnClickListener { Compartir.abrir(this, t.archivos.first()) }
@@ -222,6 +291,90 @@ class MainActivity : AppCompatActivity() {
             fila.whatsapp.setOnClickListener { Compartir.whatsapp(this, t.archivos, t.titulo) }
         }
     }
+
+    // ---- Lo último ----
+
+    /** El más nuevo en grande y los siguientes de a dos. Lo recién terminado ya se ve arriba, en la cola. */
+    private fun mostrarRecientes() {
+        val trabajos = Cola.lista.value.orEmpty()
+        val enCola = trabajos.flatMap { it.archivos }.map { it.uri }.toSet()
+        val lista = Historial.leer(this).filter { r -> r.archivos.none { it.uri in enCola } }.take(RECIENTES)
+        if (lista == recientes) return
+        recientes = lista
+        vista.zonaRecientes.isVisible = lista.isNotEmpty()
+        vista.vacio.isVisible = lista.isEmpty() && trabajos.isEmpty()
+        vista.recientes.removeAllViews()
+        val primero = lista.firstOrNull() ?: return
+        FichaGrandeBinding.inflate(layoutInflater, vista.recientes, true).let {
+            it.titulo.text = primero.titulo
+            llenarFicha(it.root, it.miniatura, it.nota, it.ver, it.detalle, primero)
+        }
+        val espacio = resources.getDimensionPixelSize(R.dimen.entre_fichas)
+        for (par in lista.drop(1).chunked(2)) {
+            val fila = LinearLayout(this).apply { updatePadding(top = espacio) }
+            for ((i, r) in par.withIndex()) {
+                if (i > 0) fila.addView(Space(this), espacio, 1)
+                val ficha = FichaChicaBinding.inflate(layoutInflater, fila, true)
+                ficha.titulo.text = r.titulo
+                llenarFicha(ficha.root, ficha.miniatura, ficha.nota, ficha.ver, ficha.detalle, r)
+            }
+            if (par.size == 1) {
+                fila.addView(Space(this), espacio, 1)
+                fila.addView(Space(this), LinearLayout.LayoutParams(0, 1, 1f))
+            }
+            vista.recientes.addView(fila)
+        }
+    }
+
+    private fun llenarFicha(raiz: View, imagen: ImageView, nota: View, ver: View, detalle: TextView, r: Registro) {
+        val archivo = r.archivos.first()
+        Miniaturas.poner(imagen, archivo)
+        nota.isVisible = archivo.tipo == Tipo.AUDIO
+        ver.isVisible = archivo.tipo != Tipo.FOTO
+        detalle.text = r.resumen(this)
+        raiz.setOnClickListener { Compartir.abrir(this, archivo) }
+    }
+
+    private fun abrirHistorial() = startActivity(Intent(this, HistorialActivity::class.java))
+
+    // ---- Menú y versiones ----
+
+    private fun abrirMenu() {
+        val menu = PopupMenu(this, vista.menu)
+        val color = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.fondo))
+        fun agregar(texto: String, icono: Int, hacer: () -> Unit) {
+            val opcion = menu.menu.add(texto).setIcon(icono).setOnMenuItemClickListener { hacer(); true }
+            MenuItemCompat.setIconTintList(opcion, color)
+        }
+        agregar("Buscar actualización", R.drawable.ic_buscar_version, ::buscarVersion)
+        agregar("Historial", R.drawable.ic_reloj, ::abrirHistorial)
+        menu.menu.add("Versión ${BuildConfig.VERSION_NAME}").isEnabled = false
+        menu.setForceShowIcon(true)
+        menu.show()
+    }
+
+    private fun buscarVersion() {
+        if (buscandoVersion) return
+        buscandoVersion = true
+        val espera = avisar("Buscando actualización…", Snackbar.LENGTH_INDEFINITE)
+        thread {
+            val resultado = runCatching { VersionNueva.revisar(applicationContext) }
+            runOnUiThread {
+                buscandoVersion = false
+                if (isDestroyed) return@runOnUiThread
+                espera.dismiss()
+                resultado
+                    .onSuccess { if (it != null) ofrecerVersion(it) else avisar("Ya tienes la última versión") }
+                    .onFailure {
+                        Log.w("DescargaVideos", "No se pudo buscar una actualización", it)
+                        avisar("No se pudo buscar. Revisa tu conexión e inténtalo de nuevo.")
+                    }
+            }
+        }
+    }
+
+    private fun avisar(texto: String, duracion: Int = Snackbar.LENGTH_LONG) =
+        Snackbar.make(vista.raiz, texto, duracion).setAnchorView(vista.panel).apply { show() }
 
     private fun ofrecerVersion(v: VersionNueva) {
         if (isFinishing) return
@@ -231,5 +384,9 @@ class MainActivity : AppCompatActivity() {
             .setPositiveButton("Descargar") { _, _ -> startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(v.url))) }
             .setNegativeButton("Ahora no", null)
             .show()
+    }
+
+    private companion object {
+        const val RECIENTES = 5
     }
 }

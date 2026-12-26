@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.Material3.CardView.Filled"
+    android:layout_width="match_parent"
+    android:layout_height="196dp"
+    app:cardBackgroundColor="@color/panel"
+    app:cardCornerRadius="18dp">
+
+<ImageView
+    android:id="@+id/nota"
+    android:layout_width="56dp"
+    android:layout_height="56dp"
+    android:layout_gravity="center"
+    android:importantForAccessibility="no"
+    android:src="@drawable/ic_nota" />
+
+<ImageView
+    android:id="@+id/miniatura"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:importantForAccessibility="no"
+    android:scaleType="centerCrop" />
+
+<View
+    android:layout_width="match_parent"
+    android:layout_height="130dp"
+    android:layout_gravity="bottom"
+    android:background="@drawable/forma_velo" />
+
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_gravity="bottom"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="14dp">
+
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_marginEnd="12dp"
+    android:layout_weight="1"
+    android:orientation="vertical">
+
+<TextView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:textColor="?android:attr/textColorPrimary"
+    android:textSize="17sp"
+    android:id="@+id/titulo"
+    android:ellipsize="end"
+    android:maxLines="2"
+    android:textStyle="bold" />
+
+<TextView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:textColor="?android:attr/textColorPrimary"
+    android:textSize="14sp"
+    android:id="@+id/detalle"
+    android:layout_marginTop="3dp" />
+
+</LinearLayout>
+
+<ImageView
+    android:id="@+id/ver"
+    android:layout_width="48dp"
+    android:layout_height="48dp"
+    android:background="@drawable/forma_ver"
+    android:importantForAccessibility="no"
+    android:padding="13dp"
+    android:src="@drawable/ic_ver"
+    app:tint="@color/fondo" />
+</LinearLayout>
+</com.google.android.material.card.MaterialCardView>

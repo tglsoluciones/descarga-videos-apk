@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -47,6 +48,8 @@ class MainActivity : AppCompatActivity() {
         vista.pegar.setOnClickListener { pegar() }
         vista.descargar.setOnClickListener { pedir(vista.enlace.text.toString()) }
         vista.historial.setOnClickListener { startActivity(Intent(this, HistorialActivity::class.java)) }
+        vista.version.text = "Versión ${BuildConfig.VERSION_NAME}"
+        vista.actualizar.setOnClickListener { buscarVersion() }
         prepararCalidades()
         Cola.abrir(applicationContext)
         Cola.lista.observe(this, ::mostrar)
@@ -222,6 +225,27 @@ class MainActivity : AppCompatActivity() {
             fila.whatsapp.setOnClickListener { Compartir.whatsapp(this, t.archivos, t.titulo) }
         }
     }
+
+    private fun buscarVersion() {
+        vista.actualizar.isEnabled = false
+        vista.actualizar.text = "Buscando…"
+        thread {
+            val resultado = runCatching { VersionNueva.revisar(applicationContext) }
+            runOnUiThread {
+                if (isDestroyed) return@runOnUiThread
+                vista.actualizar.isEnabled = true
+                vista.actualizar.text = "Buscar actualización"
+                resultado
+                    .onSuccess { if (it != null) ofrecerVersion(it) else avisar("Ya tienes la última versión") }
+                    .onFailure {
+                        Log.w("DescargaVideos", "No se pudo buscar una actualización", it)
+                        avisar("No se pudo buscar. Revisa tu conexión e inténtalo de nuevo.")
+                    }
+            }
+        }
+    }
+
+    private fun avisar(texto: String) = Snackbar.make(vista.raiz, texto, Snackbar.LENGTH_LONG).show()
 
     private fun ofrecerVersion(v: VersionNueva) {
         if (isFinishing) return

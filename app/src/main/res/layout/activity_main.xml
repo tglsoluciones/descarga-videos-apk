@@ -120,7 +120,7 @@
     android:textSize="14sp"
     android:layout_marginTop="12dp"
     android:lineSpacingExtra="3dp"
-    android:text="Copia el enlace de un video de Instagram, TikTok, Facebook, X o YouTube y pégalo abajo. Más rápido: en la app de la red toca Compartir y elige Descarga Videos.\n\nLos videos y las fotos quedan en tu galería y los audios en Música, en una carpeta por red. Solo funciona con publicaciones públicas." />
+    android:text="Copia el enlace de un video y pégalo abajo: Instagram, TikTok, Facebook, X, YouTube, Threads o casi cualquier otra página. Más rápido: en la app donde lo viste toca Compartir y elige Descarga Videos.\n\nLos videos y las fotos quedan en tu galería y los audios en Música, en una carpeta por red. Solo funciona con publicaciones públicas y sin protección contra copia." />
 
 </LinearLayout>
 </ScrollView>

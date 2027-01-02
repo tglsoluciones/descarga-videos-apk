@@ -18,8 +18,8 @@ android {
         applicationId = "com.tgl.descargavideos"
         minSdk = 24
         targetSdk = 35
-        versionCode = 7
-        versionName = "1.6"
+        versionCode = 8
+        versionName = "1.7"
         // Rama "apk" del repositorio público: ahí están la última APK y version.json, de donde sale el aviso de versión nueva.
         buildConfigField(
             "String", "AVISO_URL",

@@ -25,13 +25,28 @@ class EnlacesTest {
         val b = "https://youtu.be/b"
         assertEquals(listOf(a, b), Enlaces.buscarTodos("$a\n$b y $a"))
         assertEquals(listOf(a, b), Enlaces.buscarTodos("$a$b"))
-        assertEquals(listOf(b), Enlaces.buscarTodos("https://ejemplo.com/v $b"))
+        val c = "https://ejemplo.com/v"
+        assertEquals(listOf(c, b), Enlaces.buscarTodos("$c $b"))
     }
 
-    @Test fun rechazaOtrosSitios() {
+    @Test fun aceptaCualquierSitio() {
         listOf(
-            "https://ejemplo.com/video", "https://noinstagram.com/x", "https://instagram.com.malo.com/x",
-            "https://netflix.com/title/1", "https://noesx.com/a", "hola", "",
-        ).forEach { assertNull(it, Enlaces.buscar(it)) }
+            "https://vimeo.com/76979871", "http://ejemplo.com:8080/a.mp4", "https://ejemplo.com/v?a=1|2",
+            "https://www.threads.com/share/QEXB7LfY5", "https://español.es/año",
+        ).forEach { assertEquals(it, Enlaces.buscar(it)) }
+        assertEquals("https://vimeo.com/76979871", Enlaces.buscar("vimeo.com/76979871"))
+    }
+
+    @Test fun nombraElSitio() {
+        assertEquals(Red.THREADS, Enlaces.red("https://www.threads.com/share/QEXB7LfY5"))
+        assertEquals("Threads", Enlaces.sitio("https://threads.net/t/a"))
+        assertEquals("vimeo.com", Enlaces.sitio("https://www.vimeo.com/1"))
+        listOf("https://noinstagram.com/x", "https://instagram.com.malo.com/x", "https://instagram.com@malo.com/x", "https://noesx.com/a")
+            .forEach { assertNull(it, Enlaces.red(it)) }
+    }
+
+    @Test fun rechazaLoQueNoEsEnlace() {
+        listOf("hola", "", "https://hola", "https://192.168.0.1/x", "http://localhost/x", "Listo.Gracias por todo", "listo.gracias")
+            .forEach { assertNull(it, Enlaces.buscar(it)) }
     }
 }

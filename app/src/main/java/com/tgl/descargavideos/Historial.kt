@@ -16,7 +16,7 @@ data class Registro(
     val archivos: List<Archivo>,
 ) {
     fun resumen(context: Context) = listOfNotNull(
-        Enlaces.red(enlace)?.nombre,
+        Enlaces.sitio(enlace),
         if (archivos.size > 1) "${archivos.size} archivos" else null,
         Formatter.formatShortFileSize(context, archivos.sumOf { it.bytes }),
     ).joinToString(" · ")

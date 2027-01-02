@@ -25,6 +25,9 @@ class ReglasTest {
         assertTrue("privada" in Errores.explicar("WARNING: otra cosa\nERROR: [facebook] 1: No video found. use --cookies-from-browser"))
         assertTrue("verificación" in Errores.explicar("ERROR: [youtube] a: Sign in to confirm you’re not a bot. Use --cookies-from-browser"))
         assertEquals(Errores.SIN_CONTENIDO, Errores.explicar("no video"))
+        assertTrue("protege" in Errores.explicar("ERROR: [DRM] The requested site is known to use DRM protection. It will NOT be supported"))
+        assertTrue("No encontré" in Errores.explicar("ERROR: Unsupported URL: https://ejemplo.com/"))
+        assertTrue("bloquea" in Errores.explicar("ERROR: [generic] Got HTTP Error 403 caused by Cloudflare anti-bot challenge; try again"))
     }
 
     @Test fun elPedidoVaYVuelve() {

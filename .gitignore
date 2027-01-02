@@ -3,3 +3,4 @@ build/
 local.properties
 firma.properties
 *.jks
+__pycache__/

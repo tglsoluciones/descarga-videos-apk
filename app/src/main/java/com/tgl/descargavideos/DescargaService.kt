@@ -221,7 +221,7 @@ class DescargaService : Service() {
 
     private fun bajarFotos(id: Long, pedido: Pedido, fotos: List<String>, carpeta: File): List<File> {
         val destino = File(carpeta, "fotos").apply { mkdirs() }
-        val base = "${Enlaces.red(pedido.enlace)?.nombre}_${pedido.enlace.hashCode().toUInt()}"
+        val base = "${Enlaces.red(pedido.enlace)?.nombre ?: "Foto"}_${pedido.enlace.hashCode().toUInt()}"
         return fotos.mapIndexed { i, foto ->
             revisar()
             informar(id, "Descargando foto ${i + 1} de ${fotos.size}…", i * 100 / fotos.size)

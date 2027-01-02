@@ -23,7 +23,7 @@ object Motor {
     const val FORMATO_VIDEO = "bv*$LIMPIO+ba/b$LIMPIO/bv*$LIMPIO"
     const val FORMATO_AUDIO = "ba[ext=m4a]/ba/b$LIMPIO"
 
-    private val DE_VIDEO = setOf("mp4", "mov", "webm", "mkv")
+    private val DE_VIDEO = setOf("mp4", "mov", "webm", "mkv", "m4v", "3gp", "avi", "flv", "ts")
     private val DE_AUDIO = setOf("m4a", "mp3", "aac", "opus", "ogg")
 
     private class Consulta(val publicacion: Publicacion, val json: File, val hora: Long)
@@ -45,10 +45,11 @@ object Motor {
     private fun complementos(context: Context) = File(context.noBackupFilesDir, "complementos")
 
     private fun copiarComplementos(context: Context) {
-        val ruta = "fotos/yt_dlp_plugins/extractor/fotos.py"
-        val destino = File(complementos(context), ruta)
-        destino.parentFile?.mkdirs()
-        context.assets.open("plugins/$ruta").use { e -> destino.outputStream().use { e.copyTo(it) } }
+        val ruta = "fotos/yt_dlp_plugins/extractor"
+        val carpeta = File(complementos(context), ruta).apply { mkdirs() }
+        for (nombre in context.assets.list("plugins/$ruta").orEmpty()) {
+            context.assets.open("plugins/$ruta/$nombre").use { e -> File(carpeta, nombre).outputStream().use { e.copyTo(it) } }
+        }
     }
 
     /** Las redes cambian seguido y yt-dlp se corrige seguido. Devuelve true si se pudo consultar. */
@@ -124,6 +125,9 @@ object Motor {
             YoutubeDLRequest(emptyList<String>()).addOption("--load-info-json", consulta.json.path)
         } else YoutubeDLRequest(pedido.enlace)
 
+        // En un sitio cualquiera el nombre puede repetirse ("video", "index") o ser larguísimo.
+        val otroSitio = Enlaces.red(pedido.enlace) == null
+        val nombre = if (otroSitio) "%(id).80s_${pedido.enlace.hashCode().toUInt()}" else "%(id)s"
         val orden = pedidoBase(context, inicio, pedido.enlace)
             .addOption("-S", orden(pedido.enlace, pedido.calidad))
             .addOption("--continue")
@@ -131,10 +135,11 @@ object Motor {
             .addOption("--fragment-retries", 5)
             .addOption("--restrict-filenames")
             .addOption("--no-mtime")
-            .addOption("-o", "${carpeta.path}/%(extractor_key)s_%(id)s.%(ext)s")
+            .addOption("-o", "${carpeta.path}/%(extractor_key)s_$nombre.%(ext)s")
         val audio = pedido.calidad == Calidad.Audio
         if (audio) orden.addOption("-f", FORMATO_AUDIO).addOption("-x").addOption("--audio-format", "m4a")
-        else orden.addOption("-f", FORMATO_VIDEO).addOption("--merge-output-format", "mp4")
+        // En otros sitios el enlace puede ser de una canción o un pódcast.
+        else orden.addOption("-f", if (otroSitio) "$FORMATO_VIDEO/ba" else FORMATO_VIDEO).addOption("--merge-output-format", "mp4")
         if (pedido.subtitulo != null && !audio) {
             orden.addOption("--write-subs").addOption("--write-auto-subs").addOption("--sub-langs", pedido.subtitulo)
                 .addOption("--sub-format", "srt/vtt/best").addOption("--convert-subs", "srt")
@@ -142,8 +147,8 @@ object Motor {
         uso.read {
             YoutubeDL.getInstance().execute(orden, proceso) { porcentaje, _, _ -> avance(porcentaje.toInt()) }
         }
-        val tipos = if (audio) DE_AUDIO else DE_VIDEO
-        return archivos(carpeta).filter { it.extension.lowercase() in tipos }
+        fun de(tipos: Set<String>) = archivos(carpeta).filter { it.extension.lowercase() in tipos }
+        return if (audio) de(DE_AUDIO) else de(DE_VIDEO).ifEmpty { if (otroSitio) de(DE_AUDIO) else emptyList() }
     }
 
     fun subtitulos(carpeta: File): File? = archivos(carpeta).firstOrNull { it.extension == "srt" }

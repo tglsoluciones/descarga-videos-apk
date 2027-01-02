@@ -18,6 +18,7 @@ object Galeria {
 
     private val MIME = mapOf(
         "mp4" to "video/mp4", "webm" to "video/webm", "mov" to "video/quicktime", "mkv" to "video/x-matroska",
+        "m4v" to "video/x-m4v", "3gp" to "video/3gpp", "avi" to "video/x-msvideo", "flv" to "video/x-flv", "ts" to "video/mp2t",
         "m4a" to "audio/mp4", "mp3" to "audio/mpeg", "aac" to "audio/aac", "opus" to "audio/ogg", "ogg" to "audio/ogg",
         "jpg" to "image/jpeg", "png" to "image/png", "webp" to "image/webp", "heic" to "image/heic",
         "gif" to "image/gif",

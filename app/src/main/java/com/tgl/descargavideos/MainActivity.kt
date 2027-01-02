@@ -142,7 +142,7 @@ class MainActivity : AppCompatActivity() {
         val clave = enlaces.joinToString("\n")
         if (enlaces.isEmpty() || clave == ajustes.getString("copiado", null) || clave in vista.enlace.text.toString()) return
         ajustes.edit().putString("copiado", clave).apply()
-        val texto = if (enlaces.size == 1) "Copiaste un enlace de ${Enlaces.red(enlaces.first())?.nombre}" else "Copiaste ${enlaces.size} enlaces"
+        val texto = if (enlaces.size == 1) "Copiaste un enlace de ${Enlaces.sitio(enlaces.first())}" else "Copiaste ${enlaces.size} enlaces"
         Snackbar.make(vista.raiz, texto, 10_000).setAnchorView(vista.panel).setAction("Descargar") { pedir(clave) }.show()
     }
 
@@ -162,7 +162,7 @@ class MainActivity : AppCompatActivity() {
         val enlaces = Enlaces.buscarTodos(texto)
         if (enlaces.isEmpty()) {
             vista.enlace.setText(texto)
-            vista.error.text = "Pega un enlace de Instagram, TikTok, Facebook, X o YouTube"
+            vista.error.text = "Ahí no hay ningún enlace. Copia el de la página del video y pégalo aquí."
             vista.error.isVisible = true
             return
         }

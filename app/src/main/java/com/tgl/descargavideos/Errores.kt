@@ -12,6 +12,8 @@ object Errores {
         val e = error.lines().filter { it.startsWith("ERROR") }.joinToString("\n").ifEmpty { error }.lowercase()
         return when {
             esDeConexion(e) -> SIN_CONEXION
+            "drm protect" in e -> "Ese sitio protege sus videos contra copia (como Netflix o Disney+) y no se pueden descargar."
+            "used for piracy" in e -> "El motor de descargas no admite ese sitio."
             "error 429" in e || "too many requests" in e || "rate-limit" in e ->
                 "La red está limitando las descargas. Espera unos minutos y prueba de nuevo."
             "ip address is blocked" in e -> "La red no deja ver este video desde tu conexión."
@@ -23,7 +25,8 @@ object Errores {
                 "La publicación ya no existe o no está disponible en tu país."
             "watermark" in e -> "Este video no está disponible sin marca de agua."
             "no space" in e || "enospc" in e -> "No queda espacio en el teléfono."
-            "unsupported url" in e -> "Ese enlace no es de una publicación. Copia el enlace del video o la foto."
+            "unsupported url" in e -> "No encontré un video en esa página. Abre el video y copia su propio enlace."
+            "anti-bot" in e || "impersonat" in e || "error 403" in e -> "Ese sitio bloquea las descargas desde apps."
             "no video" in e || "requested format" in e -> SIN_CONTENIDO
             else -> "No se pudo descargar. La red pudo haber cambiado algo; prueba de nuevo más tarde."
         }
